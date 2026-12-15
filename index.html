@@ -698,7 +698,7 @@ html.fs-open{overflow:hidden!important;scroll-behavior:auto!important}
 .fs-paper.fs-checker{background:#fff repeating-conic-gradient(#e6e9ed 0 25%,#fff 0 50%) 0 0/16px 16px}
 .fs-paper svg{display:block}
 .fs-paper text{cursor:text}
-.fs-paper text:hover{fill:#2b5d8a!important;text-decoration:underline}
+.fs-paper:not(.fs-moving) text:hover{fill:#2b5d8a!important;text-decoration:underline}
 .fs-caption{flex:none;margin-top:8px;font-size:12px;color:#334e68}
 .fs-error{flex:none;margin-top:8px;padding:8px 10px;border:1px solid #e3b6b4;background:#fdf1f0;color:#8a1f1b;border-radius:7px;font-size:12.5px}
 .fs-checks{flex:none;margin-top:6px;display:flex;flex-direction:column;gap:4px;max-height:96px;overflow:auto}
@@ -817,11 +817,34 @@ html.fs-open{overflow:hidden!important;scroll-behavior:auto!important}
 }
 @media print{.fs-root{display:none!important}}
 
+.fs-paper.fs-moving{user-select:none;-webkit-user-select:none}
+.fs-paper.fs-moving g[id^="move-"],.fs-paper.fs-moving g[id^="move-"] *{cursor:move;pointer-events:all}
+.fs-paper.fs-moving g[id^="move-"]:hover{outline:1px dashed #2172ad}
+.fs-ptools button[aria-pressed=true]{background:#194f7d;color:white}
+
 
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}html{scroll-behavior:auto}}
+
+#reader{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid #dce5eb;margin-bottom:12px}
+#reader select,#reader button{font:inherit;font-size:14px;font-weight:600;border:1px solid #cbd8df;border-radius:8px;padding:9px 14px;background:white;color:#254868;cursor:pointer;max-width:100%}
+#reader select{margin-right:auto;border-left:5px solid var(--tc)}
+#reader button[aria-pressed=true]{background:#173e59;color:white;border-color:#173e59}
+#reader label{font-size:12px;color:#46647b;font-weight:700}
+#viewhint{font-size:13px;color:#46647b;margin:0 0 10px}
+body:not([data-view=technical]) :is(#rulesbtn,#flowbtn,#skbtn,#intro,#chips,.flowbox),
+body[data-view=story] :is(.gsearch,#whybtn,#modeseg,.heatbox,#refs){display:none!important}
+body[data-view=story] .col .body{display:block}
+body[data-view=story] .col .mapbox{width:100%;max-width:clamp(245px,calc(100vh - 455px),680px);margin-inline:auto}
+@container col (min-width:480px){
+  body[data-view=story] .col .body .top{grid-template-columns:minmax(0,min(60%,clamp(245px,calc(100vh - 455px),680px))) minmax(0,1fr)}
+}
+body[data-view=story] .story p{font-size:14px;line-height:1.55}
+body[data-view=story] .tsum{font-size:15px;line-height:1.5}
+#moreWelcome{margin:15px 0;color:#315879}#moreWelcome summary{cursor:pointer;font-weight:600}
+@media(max-width:650px){#reader button{flex:1;padding:9px 5px;font-size:12px}#reader select{width:100%}#reader label{width:100%}}
 </style>
 </head>
-<body>
+<body data-view="story">
 <div class="wrap">
   <div class="headrow"><h1>How we named the cells</h1>
     <div class="gsearch"><input id="gq" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Search a gene or a list: MUC5AC, FOXJ1, KRT5" aria-label="Search a gene or a list of genes"><button class="primary go" id="ggo">Search</button><div class="sugg" id="sugg"></div></div>
@@ -832,6 +855,10 @@ html.fs-open{overflow:hidden!important;scroll-behavior:auto!important}
     <button class="ghost" id="rulesbtn" title="Every rule the names follow, in plain words, with the file each one is written in">The rules</button>
     <button class="ghost" id="skbtn" title="What the reference tools first called the cells, the cluster we read them in, and the final name">First calls &rarr; final names</button>
     <button class="ghost" id="guidebtn" title="How to read this page (H or ?)">Guide</button></div></div>
+  <nav id="reader" aria-label="Explore cell labels">
+<label for="cellpick">Cell type</label><select id="cellpick"></select>
+<button data-level="story">Walkthrough</button><button data-level="evidence">Evidence</button><button data-level="technical">Methods</button></nav>
+<p id="viewhint"></p>
   <p class="intro" id="intro"></p>
   <section class="gres" id="gres" hidden></section>
   <div class="chips" id="chips"></div>
@@ -855,9 +882,9 @@ html.fs-open{overflow:hidden!important;scroll-behavior:auto!important}
       <div class="kicker">Labelling Explorer</div>
       <h1>How we named the cells</h1>
       <p class="lede">Every cell in our data has a name, such as Basal Cell or Goblet Cell. Here is the evidence behind each name, one step at a time.</p>
-      <ol class="wsteps" id="wsteps"></ol>
-      <div class="wcta"><button class="primary big" id="wstart"></button><button class="ghost big" id="wwhy">Where the marker genes come from</button><button class="ghost big" id="wflow">How a name was given</button><button class="ghost big" id="wsk">First calls &rarr; final names</button></div>
-      <div class="wdata" id="wdata"></div>
+      
+      <div class="wcta"><button class="primary big" id="wstart"></button></div><details id="moreWelcome"><summary>Explore the method and sources</summary><ol class="wsteps" id="wsteps"></ol><div class="wcta"><button class="ghost big" id="wwhy">Where the marker genes come from</button><button class="ghost big" id="wflow">How a name was given</button><button class="ghost big" id="wsk">First calls &rarr; final names</button></div>
+      </details><div class="wdata" id="wdata"></div>
       <p class="wfoot">The marker genes come from published airway atlases and were then checked in our own data. Infection was never used to name a cell.</p>
       <details class="wmore"><summary>The method in full</summary><p id="wintro"></p></details>
     </div>
@@ -1149,9 +1176,19 @@ MapView.prototype.tick=function(now){
   if(p<1)requestAnimationFrame(function(t){self.tick(t);});
   else{this.anim=false;this.labels=this.labels.filter(function(l){return l.ta>0;});this.draw();}
 };
+// Reuse antialiased circular footprints across both maps and every rotation.
+var cellDiscs=[];
+function cellDisc(size){
+  var mask=new Float32Array(size*size),r=size/2;
+  for(var y=0;y<size;y++)for(var x=0;x<size;x++){
+    var dx=x+.5-r,dy=y+.5-r;
+    mask[y*size+x]=Math.max(0,Math.min(1,r+.5-Math.sqrt(dx*dx+dy*dy)));
+  }
+  return cellDiscs[size]=mask;
+}
 MapView.prototype.draw=function(){
   if(!this.cur||!this.resize())return;
-  var W=this.W,buf=this.buf32,d=this.img.data,c=this.cur,n=this.o.n,base=this.curSize*DPR,k,i,xx,yy;
+  var W=this.W,buf=this.buf32,d=this.img.data,c=this.cur,n=this.o.n,base=3*this.curSize*DPR,k,i,xx,yy;
   var three=this.is3()||this.yaw!==0||this.pitch!==0||(this.anim&&this.zany);
   var SX=c.x,SY=c.y,SZ=null,ord=this.order,m=ord.length;
   var cyw=Math.cos(this.yaw),syw=Math.sin(this.yaw),cp=Math.cos(this.pitch),sp=Math.sin(this.pitch);
@@ -1173,9 +1210,12 @@ MapView.prototype.draw=function(){
     if(three){var zz=SZ[i];sz=base/(1-PERSP*zz);if(zz<0){var sh=1+0.75*zz;if(sh<0.5)sh=0.5;r=255+(r-255)*sh;g=255+(g-255)*sh;b=255+(b-255)*sh;}}
     sz=Math.max(1,Math.round(sz));var half=sz>>1,x0=Math.round(SX[i]*W)-half,y0=Math.round(SY[i]*W)-half;
     if(x0+sz<0||y0+sz<0||x0>=W||y0>=W)continue;
-    for(yy=Math.max(0,y0);yy<Math.min(W,y0+sz);yy++){var row=yy*W;
-      for(xx=Math.max(0,x0);xx<Math.min(W,x0+sz);xx++){var p=(row+xx)*4;
-        d[p]+=(r-d[p])*a;d[p+1]+=(g-d[p+1])*a;d[p+2]+=(b-d[p+2])*a;}}}
+    var disc=cellDiscs[sz]||cellDisc(sz);
+    for(yy=Math.max(0,y0);yy<Math.min(W,y0+sz);yy++){var row=yy*W,offset=(yy-y0)*sz-x0;
+      for(xx=Math.max(0,x0);xx<Math.min(W,x0+sz);xx++){
+        var opacity=a*disc[offset+xx];if(!opacity)continue;
+        var p=(row+xx)*4;
+        d[p]+=(r-d[p])*opacity;d[p+1]+=(g-d[p+1])*opacity;d[p+2]+=(b-d[p+2])*opacity;}}}
   var ctx=this.ctx;ctx.putImageData(this.img,0,0);
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
   var LB=[];
@@ -1295,9 +1335,9 @@ function roleHTML(txt){var t=txt||'—',c=/^Decides|^In the cilia score|^Belongs
 function famHTML(f){var F=(MARK.fam||{})[f];return F?'<span class="fam fam'+f+'" title="'+esc(F.meaning)+'">'+esc(F.label)+'</span>':'';}
 function genesHTML(g){return esc(g).replace(/\b[A-Z][A-Z0-9]{2,}\b/g,function(m){return GENESET[m]?'<button class="gbtn" data-g="'+m+'" title="Show '+m+' on both maps">'+m+'</button>':m;});}
 var DOCS=[
-  ['Marker genes used to name the cells (Word, December 8, 2026)','../../Code/Labelling_Markers_Doc_20261208/Marker_genes_used_to_name_the_cells_20261208.docx','Every marker gene per cell type with its papers. The table in this panel is read from it.'],
-  ['The rules for the culture (LABELLING_DIRECTIONS.md)','../../LABELLING_DIRECTIONS.md','Sections 3 and 6: the names allowed and the rule for each.'],
-  ['The rules for the nose (NASAL_RELABELLING_DIRECTIONS.md)','../../NASAL_RELABELLING_DIRECTIONS.md','Sections 3.1 and 3.2: how each rule was adapted to the swabs.'],
+  ['Marker genes used to name the cells (Word, December 8, 2026)','../../../Code/Labelling_Markers_Doc_20261208/Marker_genes_used_to_name_the_cells_20261208.docx','Every marker gene per cell type with its papers. The table in this panel is read from it.'],
+  ['The rules for the culture (LABELLING_DIRECTIONS.md)','../../../Documentation/Archive/history/LABELLING_DIRECTIONS.md','Sections 3 and 6: the names allowed and the rule for each.'],
+  ['The rules for the nose (NASAL_RELABELLING_DIRECTIONS.md)','../../../Documentation/Archive/history/NASAL_RELABELLING_DIRECTIONS.md','Sections 3.1 and 3.2: how each rule was adapted to the swabs.'],
   ['Marker reference v2 (September 30, 2026)','../labelling_reference_notes/MARKER_REFERENCE_v2.md','The marker list built before the culture was labelled: 271 rows, 30 panels, with its checked papers.'],
   ['Flow chart of the whole procedure (October 2, 2026)','../08_cluster_by_cluster_labelling/flow_chart/labelling_flow_chart.html','The order in which each cluster was read.'],
   ['Every decision, one row per sub-cluster (culture)','../08_cluster_by_cluster_labelling/decisions.csv','The nose: the decisions_session files in outs/10_nasal_relabelling.']
@@ -1349,6 +1389,21 @@ function build(){
       if(ev.target.closest&&ev.target.closest('.nob'))setStep(S.step+1);});
   });
   chipsInto($('#chips'));
+  var pick=$('#cellpick');
+  document.querySelectorAll('#chips .lrow').forEach(function(row){
+    var g=document.createElement('optgroup');g.label=row.querySelector('.ltitle').textContent;
+    row.querySelectorAll('.chip').forEach(function(b){var n=b.getAttribute('data-n');g.appendChild(new Option(n,n));});pick.appendChild(g);
+  });
+  pick.onchange=function(){setType(this.value);};
+  function level(v){
+    document.body.dataset.view=v;
+    document.querySelectorAll('[data-level]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.level===v);});
+    $('#viewhint').textContent={story:'Follow the steps below to compare the culture and nasal swabs. Open Evidence for marker plots and papers.',evidence:'Select a marker to highlight it on the maps, or search for a gene above. Compare expression within each dataset.',technical:'Review the naming rules, trace a decision or compare initial calls with final labels.'}[v];
+  }
+  level('story');
+  document.querySelectorAll('[data-level]').forEach(function(b){b.onclick=function(){level(b.dataset.level);update(0,true);window.dispatchEvent(new Event('resize'));};});
+  document.addEventListener('keydown',function(e){if(e.key==='/'&&!UI.welcome&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&document.body.dataset.view==='story'){level('evidence');window.dispatchEvent(new Event('resize'));}},true);
+
   buildRail();
   /* small screens show one dataset at a time: the switch sits with the step buttons (the style sheet shows it under 700 px only) */
   (function(){var sg=$('#dsseg');if(!sg||DS.length<2){document.body.setAttribute('data-onlyds','all');return;}
@@ -2328,7 +2383,7 @@ function hheadHTML(){
 /* ---------- main update ---------- */
 var lastText='',lastType=null,lastDock='';
 function update(dur,resizeOnly,textOnly){
-  var t=S.type;writeHash();
+  var t=S.type;writeHash();$('#cellpick').value=t;
   document.body.classList.toggle('short',MODE==='short');document.body.classList.toggle('hasdock',!!S.gene);
   if(railLin!==CURLIN.id)buildRail();
   document.documentElement.style.setProperty('--tc',colOf(t));
@@ -2449,13 +2504,59 @@ FS.defaults = function (spec) {
   return o;
 };
 /* spec + options -> scene {w, h, items}; never throws: a broken renderer gives a scene that says so */
+// At narrow print widths a chart can need more room than its canvas.
+// Keep the complete vector composition, including rotated labels, inside
+// the requested page. Work in scene points so every exporter agrees.
+function fitChart(sc,o,W,Ht) {
+  var left=0,top=0,right=sc.w,bottom=sc.h;
+  function measure(items,x,y){
+    items.forEach(function(it){
+      if(it.t==='group') {measure(it.items,x+(it.x||0),y+(it.y||0));return;}
+      if(it.t!=='text'||!it.text)return;
+      var w=FS.h.tw(it.text,it.size,o,it.weight,it.style);
+      var x0=it.anchor==='middle'?-w/2:it.anchor==='end'?-w:0;
+      var y0=it.baseline==='middle'?-.5*it.size:it.baseline==='hanging'?0:-.8*it.size;
+      var angle=(it.rotate||0)*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle);
+      for(var u of [x0,x0+w])for(var v of [y0,y0+it.size]){
+        var px=x+it.x+u*c-v*s,py=y+it.y+u*s+v*c;
+        left=Math.min(left,px);right=Math.max(right,px);top=Math.min(top,py);bottom=Math.max(bottom,py);
+      }
+    });
+  }
+  measure(sc.items,0,0);
+  var scale=Math.min(1,W/(right-left),Ht/(bottom-top));
+  if(scale>.999999 && left>=0 && top>=0 && sc.w===W && sc.h===Ht)return sc;
+  function resize(it){
+    var t=Object.assign({},it);
+    ['x','y','x1','x2','y1','y2','w','h','r','rx','cx','cy','size','sw'].forEach(function(k){
+      if(typeof t[k]==='number')t[k]*=scale;
+    });
+    if(t.items)t.items=t.items.map(resize);
+    if(t.clip)t.clip=resize(t.clip);
+    if(t.dash&&Array.isArray(t.dash))t.dash=t.dash.map(n=>n*scale);
+    if(t.t==='path')t.d=t.d.map(cmd=>cmd.map((v,i)=>i?v*scale:v));
+    return t;
+  }
+  var group={t:'group',x:(W-(right+left)*scale)/2,y:(Ht-(bottom+top)*scale)/2,
+    items:scale===1?sc.items:sc.items.map(resize)};
+  return {w:W,h:Ht,items:[group],textScale:scale};
+}
 FS.render = function (spec, o) {
   var r = REG[spec.type]; o = o || FS.defaults(spec);
   try {
     if (!r) throw new Error('no renderer for figure type "' + spec.type + '"');
     var sc = r.render(spec, o, FS.h);
     if (!sc || !sc.items) throw new Error('the renderer returned no scene');
-    sc.w = sc.w || o.w * 72; sc.h = sc.h || o.h * 72; return sc;
+    sc.w = sc.w || o.w * 72; sc.h = sc.h || o.h * 72;
+    var type=spec.type==='panels'?spec.panels[0].type:spec.type;
+    if(type==='cellmap'||type==='flowchart'||(type==='dotplot'&&o.cells!=='fill'))return sc;
+    var W=o.w*72,Ht=o.h*72;
+    if(W<176 || Ht<110){
+      // Render tiny panels at a legible working size before reducing them.
+      var bigger=Math.max(232/W,170/Ht);
+      sc=r.render(spec,Object.assign({},o,{w:o.w*bigger,h:o.h*bigger}),FS.h);
+    }
+    return fitChart(sc,o,W,Ht);
   } catch (e) {
     if (window.console) console.error('figure studio: render failed', e);
     return { w: o.w * 72, h: o.h * 72, error: String(e && e.message || e), items: [{ t: 'text', x: 6, y: 14, text: 'This figure could not be drawn: ' + String(e && e.message || e), size: 7, fill: '#b2182b' }] };
@@ -3114,6 +3215,7 @@ try{(function(FS){
     { label: 'One column', sub: '3.5 in, 89 mm', w: 3.5 },
     { label: 'One and a half columns', sub: '5.5 in, 140 mm', w: 5.5 },
     { label: 'Two columns', sub: '7.2 in, 183 mm', w: 7.2 },
+    { label: 'Three columns', sub: '10.8 in, 274 mm', w: 10.8 },
     { label: 'Slide, half width', sub: '6 in', w: 6 }];
   var STYLES = [
     { id: 'journal', label: 'Journal', sub: 'Arial 7 pt, 0.5 pt lines', set: { font: 'Arial', fs: 7, fsLabel: 7, fsLegend: 6, fsTitle: 8, fsPanel: 10, lw: 0.5 } },
@@ -3162,6 +3264,13 @@ try{(function(FS){
       if (!(opt.key in src)) return;
       var v = cleanValue(opt, src[opt.key]); if (v !== undefined) out[opt.key] = v;
     });
+    if(src.layout && ST.spec.type==='cellmap' && !skip){
+      out.layout={};
+      Object.keys(src.layout).forEach(function(k){
+        var d=src.layout[k];
+        if(/^(title|legend|axes|notes|label-.+)$/.test(k)&&Array.isArray(d)&&d.length===2&&d.every(function(n){return Number.isFinite(n)&&Math.abs(n)<=1;}))out.layout[k]=d;
+      });
+    }
     if (src.relabel && typeof src.relabel === 'object' && !(skip && skip.indexOf('relabel') >= 0)) {
       out.relabel = {}; Object.keys(src.relabel).forEach(function (k) { if (typeof src.relabel[k] === 'string') out.relabel[k] = src.relabel[k]; });
     }
@@ -3211,7 +3320,7 @@ try{(function(FS){
     if (small.length) msgs.push(small.length + (small.length === 1 ? ' piece of text is' : ' pieces of text are') + ' smaller than ' + MIN_PT + ' pt at this size (the smallest is ' + fmtN(minPt, 1) + ' pt). Many journals ask for at least ' + MIN_PT + ' pt.');
     if (thin) msgs.push(thin + (thin === 1 ? ' line is' : ' lines are') + ' thinner than ' + MIN_LINE + ' pt. Many journals reject lines thinner than that, because they may not print.');
     if (outside) msgs.push(outside + (outside === 1 ? ' piece of text reaches' : ' pieces of text reach') + ' beyond the edge of the figure and may be cut off. Make the figure wider or the text smaller.');
-    if (scene.w / 72 > 7.5) msgs.push('The figure is wider than a two-column journal page (7.2 in, 183 mm).');
+    if (scene.w / 72 > 7.5 && o.fs<14) msgs.push('The figure is wider than a two-column journal page (7.2 in, 183 mm).');
     return msgs;
   }
 
@@ -3228,6 +3337,7 @@ try{(function(FS){
     if (!changed) return;
     pushUndo(burst);
     for (k in ch) ST.o[k] = clone(ch[k]);
+    if(('w' in ch||'h' in ch)&&ST.o.w&&ST.o.h)ST.ratio=ST.o.h/ST.o.w;
     afterChange(burst === 'text' ? 220 : 50);
   }
   function afterChange(delay) {
@@ -3241,7 +3351,7 @@ try{(function(FS){
   function scheduleSave() {   // the last options used for each type of figure are remembered (never the title text or the panel letter)
     clearTimeout(ST.saveT);
     ST.saveT = setTimeout(function () {
-      if (!ST) return; var s = cleanSet(ST.o, ['title', 'panel', 'relabel']); lsSet('lx_fs_opt_' + ST.spec.type, s);
+      if (!ST) return; var s = cleanSet(ST.o, ['title', 'panel', 'relabel','azimuth','elevation','spotlight']); s.sizeVersion=2; lsSet('lx_fs_opt_' + ST.spec.type, s);
     }, 400);
   }
 
@@ -3250,10 +3360,11 @@ try{(function(FS){
   function renderNow() {
     if (!ST) return; clearTimeout(ST.renderT);
     var o = {}; for (var k in ST.o) o[k] = ST.o[k];
+    if(ST.dragging){o.dpi=100;o.drawAs="image";}
     var raw = FS.render(ST.spec, o);
     ST.raw = raw; ST.texts = collectTexts(raw.items, []);
     ST.scene = applyRelabel(raw, ST.o.relabel);
-    paintPreview(); updateCaption(); updateLabels(false); updateChecks();
+    paintPreview(); updateCaption(); updateDownloadControls(); updateLabels(false); updateChecks();
   }
   function px(z) { return z * 96 / 72; }             // css pixels per point; 100% is the true print size at 96 pixels per inch
   function fitZoom() {
@@ -3261,12 +3372,29 @@ try{(function(FS){
     if (sw < 40 || sh < 40 || !ST.scene) return 1;
     return clamp(Math.min(sw / (ST.scene.w * 96 / 72), sh / (ST.scene.h * 96 / 72)), 0.05, 8);
   }
-  function curZoom() { return ST.zoom === 'fit' ? fitZoom() : ST.zoom; }
+  function curZoom() {
+    if(ST.zoom==='compare' && ST.stage.clientWidth>76 && ST.stage.clientHeight>76)return Math.min(fitZoom(),(ST.stage.clientWidth-36)/(10.8*96),
+      (ST.stage.clientHeight-36)/(10.8*96*ST.ratio)) || 1;
+    return typeof ST.zoom==='number'?ST.zoom:fitZoom();
+  }
   function paintPreview() {
     var sc = ST.scene, z = curZoom();
     ST.paper.innerHTML = FS.sceneToSVG(sc, ST.o, { scale: px(z) });
     ST.svg = ST.paper.firstChild;
     if (ST.svg && ST.svg.setAttribute) { ST.svg.setAttribute('role', 'img'); ST.svg.setAttribute('aria-label', 'Preview of the figure at the chosen size. Click a piece of text to retype it.'); }
+    // A previously dragged group may have grown or switched edges. Bound
+    // the displayed translation and export exactly that translation.
+    if(ST.spec.type==='cellmap' && ST.o.layout){
+      var groups=Array.from(ST.svg.querySelectorAll('g[id^="move-"]'));
+      sc.items.forEach(function(item){
+        if(!item.id||!item.id.startsWith('move-')||(!item.x&&!item.y))return;
+        var node=groups.find(g=>g.id===item.id);if(!node)return;
+        var bounds=node.getBBox();
+        item.x=clamp(item.x,-bounds.x,sc.w-bounds.width-bounds.x);
+        item.y=clamp(item.y,-bounds.y,sc.h-bounds.height-bounds.y);
+        node.setAttribute('transform','translate('+item.x+' '+item.y+')');
+      });
+    }
     ST.paper.classList.toggle('fs-checker', !!ST.o.transparent);
     applyView(); applyZoomLabel();
     ST.errBox.hidden = !sc.error; ST.errBox.textContent = sc.error ? 'This figure could not be drawn: ' + sc.error : '';
@@ -3278,6 +3406,8 @@ try{(function(FS){
   }
   function applyZoomLabel() {
     var z = curZoom(); ST.zoomLabel.textContent = Math.round(z * 100) + '%';
+    ST.btnCompare.classList.toggle('on', ST.zoom==='compare');
+    ST.btnCompare.setAttribute('aria-pressed',ST.zoom==='compare');
     ST.btnFit.classList.toggle('on', ST.zoom === 'fit'); ST.btn100.classList.toggle('on', ST.zoom === 1);
     ST.btnFit.setAttribute('aria-pressed', ST.zoom === 'fit'); ST.btn100.setAttribute('aria-pressed', ST.zoom === 1);
   }
@@ -3290,9 +3420,14 @@ try{(function(FS){
   function updateCaption() {
     var sc = ST.scene, wi = sc.w / 72, hi = sc.h / 72, dpi = ST.dpi || 300, pw = Math.round(wi * dpi), ph = Math.round(hi * dpi);
     ST.caption.textContent = wi.toFixed(2) + ' x ' + hi.toFixed(2) + ' in (' + Math.round(wi * 25.4) + ' x ' + Math.round(hi * 25.4) + ' mm), ' + pw + ' x ' + ph + ' pixels at ' + dpi + ' dots per inch (dpi)';
+    if(sc.legendGrid) {
+      var grid=sc.legendGrid;
+      ST.caption.textContent+=' · Legend in '+grid.columns+' column'+(grid.columns===1?'':'s')+(grid.below?' below':' on right')+' · '+fmtN(grid.pt,1)+' pt';
+    }
+    if(sc.textScale<.999) ST.caption.textContent+=' · Text fitted to '+Math.round(sc.textScale*100)+'%';
     if (ST.pixInfo) {
-      var big = Math.max(pw, ph) > 16000 || pw * ph > 2.5e8;
-      ST.pixInfo.textContent = pw + ' x ' + ph + ' pixels' + (big ? '. This is very large; the picture may fail to save. Lower the resolution.' : '');
+      var big = exp() && exp().pixels && exp().pixels(sc,dpi).tooBig;
+      ST.pixInfo.textContent = pw + ' x ' + ph + ' pixels' + (big ? '. Exceeds the image limit. Lower the dpi or choose SVG or PDF.' : '');
       ST.pixInfo.classList.toggle('fs-warnt', big);
     }
   }
@@ -3386,7 +3521,17 @@ try{(function(FS){
     var lab = E('label', 'fs-lab', opt.label || key); lab.htmlFor = id; if (tip) lab.title = tip;
     var rb = resetBtn(opt.label || key, function () { setOpts(kv(key, clone(ST.defs[key]))); });
     function kv(k, v) { var r = {}; r[k] = v; return r; }
-    if (opt.type === 'number') {
+    if(key==='legendColumns'){
+      var buttons=E('div','fs-seg');buttons.id=id;buttons.setAttribute('role','group');buttons.setAttribute('aria-label','Legend columns');
+      opt.choices.forEach(function(c){
+        var b=B(c[1],'','Arrange legend entries in '+c[1]+' columns',function(){setOpts(kv(key,c[0]));});
+        b.dataset.columns=c[0];buttons.appendChild(b);
+      });
+      field={reset:rb,set:function(v){Array.from(buttons.children).forEach(function(b){
+        var active=b.dataset.columns===v;b.classList.toggle('on',active);b.setAttribute('aria-pressed',active);
+      });}};
+      ST.fields[key]=field;field.set(ST.o[key]);row.appendChild(lab);row.appendChild(buttons);
+    } else if (opt.type === 'number') {
       field = numberField({ id: id, label: opt.label || key, unit: opt.unit, min: opt.min, max: opt.max, step: opt.step || 1, get: function () { return ST.o[key]; },
         onChange: function (v, final) { setOpts(kv(key, v), key); } });
       row.appendChild(lab); row.appendChild(field.el); ST.fields[key] = { set: field.set, reset: rb }; field.set(ST.o[key]);
@@ -3435,6 +3580,7 @@ try{(function(FS){
   /* ---------- size: units, presets, lock ---------- */
   function sizeBlock() {
     var box = E('div', 'fs-size'), U = function () { return UNITS[ST.unit]; };
+    ST.widthBtns=[];
     var ow = optionOf('w'), oh = optionOf('h');
     // unit switch
     var us = E('div', 'fs-seg', ''); us.setAttribute('role', 'group'); us.setAttribute('aria-label', 'Unit for width and height');
@@ -3445,13 +3591,18 @@ try{(function(FS){
     var urow = E('div', 'fs-row'); urow.appendChild(E('span', 'fs-lab', 'Unit')); urow.appendChild(us); box.appendChild(urow);
     // fields
     var f = U().f, wf, hf;
+    function locked(w){
+      var r=ST.ratio;
+      w=clamp(w,Math.max(ow.min??0.1,(oh.min??0.1)/r),Math.min(ow.max??40,(oh.max??40)/r));
+      return {w:w,h:w*r};
+    }
     function pair(opt, key) {
       var id = newId(), row = E('div', 'fs-row'), lab = E('label', 'fs-lab', opt.label || key); lab.htmlFor = id;
       var fld = numberField({ id: id, label: opt.label || key, unit: ST.unit, fixed: true, dec: U().dec, step: U().step, min: (opt.min === undefined ? 0.1 : opt.min) * f, max: (opt.max === undefined ? 40 : opt.max) * f,
         get: function () { return ST.o[key] * f; },
         onChange: function (v) {
           var inch = +(v / f).toFixed(4), ch = {}; ch[key] = inch;
-          if (ST.lock && ow && oh) { if (key === 'w') ch.h = clamp(+(inch * ST.ratio).toFixed(4), oh.min === undefined ? 0.1 : oh.min, oh.max === undefined ? 40 : oh.max); else ch.w = clamp(+(inch / ST.ratio).toFixed(4), ow.min === undefined ? 0.1 : ow.min, ow.max === undefined ? 40 : ow.max); }
+          if (ST.lock && ow && oh) ch=locked(key==="w"?inch:inch/ST.ratio);
           setOpts(ch, 'size'); if (!ST.lock) ST.ratio = ST.o.h / ST.o.w;
         } });
       row.appendChild(lab); row.appendChild(fld.el); box.appendChild(row);
@@ -3463,7 +3614,7 @@ try{(function(FS){
       var lk = E('button', 'fs-btn fs-lock'); lk.type = 'button'; lk.id = newId();
       var paintLock = function () { lk.setAttribute('aria-pressed', ST.lock); lk.classList.toggle('on', ST.lock); lk.textContent = ST.lock ? 'Shape locked' : 'Shape not locked'; };
       lk.title = 'When locked, changing the width also changes the height so that the figure keeps its shape (the ratio of width to height).';
-      lk.addEventListener('click', function () { ST.lock = !ST.lock; if (ST.lock) ST.ratio = ST.o.h / ST.o.w; paintLock(); }); paintLock();
+      lk.addEventListener('click', function () { ST.lock = !ST.lock; if (ST.lock) ST.ratio = ST.o.h / ST.o.w; paintLock(); updateStyleButtons(); }); paintLock();
       var lrow = E('div', 'fs-row'); lrow.appendChild(E('span', 'fs-lab', 'Width to height')); lrow.appendChild(lk); box.appendChild(lrow);
       ST.fields.__lock = { set: function () { } };
     }
@@ -3472,10 +3623,23 @@ try{(function(FS){
       var pg = E('div', 'fs-presets'); pg.setAttribute('role', 'group'); pg.setAttribute('aria-label', 'Common journal and slide widths');
       SIZE_PRESETS.forEach(function (p) {
         var b = B('', 'fs-preset', 'Set the width to ' + p.sub + (ST.lock && oh ? ' and keep the shape of the figure.' : '.'), function () {
-          var ch = { w: p.w }; if (ST.lock && oh) ch.h = +(p.w * ST.ratio).toFixed(4); setOpts(ch, null); if (!ST.lock) ST.ratio = ST.o.h / ST.o.w;
+          var ch={w:p.w};
+          if(ST.lock && oh)ch=locked(p.w);
+          if(ST.o.cells && ST.o.cells!=='fill')ch.cells='fill';
+          if(ST.zoom==='fit')setZoom('compare');
+          setOpts(ch,null);
+          if(Math.abs(ch.w-p.w)>.001)setStatus('err','The locked shape reached its height limit. Unlock the shape to use this width.');
         });
+        b.dataset.width=p.w;
+        b.syncLimit=function(){
+          b.disabled=!!(ST.lock&&oh&&Math.abs(locked(p.w).w-p.w)>.0001);
+          b.title=b.disabled?'Unlock the shape to use this width within the allowed height range.':'Set print width to '+p.sub;
+        };
+        ST.widthBtns.push(b);
         b.appendChild(E('b', '', p.label)); b.appendChild(E('span', '', p.sub)); pg.appendChild(b);
       });
+      ST.widthHint=E('div','fs-hint');
+      box.appendChild(ST.widthHint);
       box.appendChild(pg);
     }
     var rb = resetBtn('the size', function () { var ch = {}; if (ow) ch.w = ST.defs.w; if (oh) ch.h = ST.defs.h; setOpts(ch); ST.ratio = ST.o.h / ST.o.w; });
@@ -3494,11 +3658,21 @@ try{(function(FS){
     });
     box.appendChild(seg); return box;
   }
+  function isMap(spec){return spec.type==='cellmap'||(spec.type==='panels'&&spec.panels[0].type==='cellmap');}
   function switchChoice(i) {
     if (i === ST.idx) return;
     var carry = {}; FS.COMMON.forEach(function (c) { if (['w', 'h', 'title'].indexOf(c.key) < 0 && c.key in ST.o) carry[c.key] = ST.o[c.key]; });
+    if(isMap(ST.spec)){
+      ['legendColumns','legendPlace','showCounts','ptSize','opacity','axes','labels','drawAs','dpi','showNote'].forEach(function(k){carry[k]=ST.o[k];});
+      if(ST.spec.type===ST.choices[i].spec.type){carry.w=ST.o.w;carry.h=ST.o.h;}
+    }
     carry.relabel = ST.o.relabel;
-    var keepCh = ST.choices, pick = i; ST.idx = i; initFigure(keepCh[i].spec, carry);
+    if(isMap(ST.spec)){
+      ST.mapViews=ST.mapViews||{};
+      ST.mapViews[ST.idx]=clone(ST.o);
+      if(ST.mapViews[i])carry=Object.assign({},ST.mapViews[i],carry);
+    }
+    var keepCh = ST.choices; ST.idx = i; initFigure(keepCh[i].spec, carry);
   }
 
   /* ---------- text and line styles ---------- */
@@ -3506,7 +3680,7 @@ try{(function(FS){
     var box = E('div', 'fs-styles'); box.appendChild(E('div', 'fs-h', 'Text and line style'));
     var pg = E('div', 'fs-presets fs-presets3'); pg.setAttribute('role', 'group'); pg.setAttribute('aria-label', 'Style presets'); ST.styleBtns = [];
     STYLES.forEach(function (s) {
-      var b = B('', 'fs-preset', 'Set the font, the text sizes and the line width to the "' + s.label + '" style (' + s.sub + '). The size of the figure does not change.', function () { applyStyle(s.set); });
+      var b = B('', 'fs-preset', 'Set the font, the text sizes and the line width to the "' + s.label + '" style (' + s.sub + '). Cell maps resize with the type to keep the legend clear.', function () { applyStyle(s.set); });
       b.appendChild(E('b', '', s.label)); b.appendChild(E('span', '', s.sub)); b._set = s.set; ST.styleBtns.push(b); pg.appendChild(b);
     });
     box.appendChild(pg);
@@ -3526,9 +3700,24 @@ try{(function(FS){
   }
   function applyStyle(set) {
     var ch = {}; Object.keys(set).forEach(function (k) { var opt = optionOf(k); if (!opt) return; var v = cleanValue(opt, set[k]); if (v !== undefined) ch[k] = v; });
+    if(isMap(ST.spec) && set.fs){
+      if(ST.zoom==='compare')setZoom('fit');
+      var factor=Math.max(ST.o.w/ST.defs.w,ST.o.h/ST.defs.h)/(ST.o.fs/7);
+      var scale=Math.max(1,factor)*set.fs/7;
+      var w=Math.max(ST.defs.w*scale,ST.defs.h*scale/ST.ratio);
+      ch.w=Math.min(12,14/ST.ratio,w);ch.h=ch.w*ST.ratio;
+    }
     setOpts(ch, null);
   }
   function updateStyleButtons() {
+    (ST.widthBtns||[]).forEach(function(b){
+      b.syncLimit();
+      var active=Math.abs(ST.o.w-Number(b.dataset.width))<.0001;
+      b.classList.toggle('on',active);b.setAttribute('aria-pressed',active);
+    });
+    if(ST.widthHint)ST.widthHint.textContent=ST.widthBtns.some(b=>b.disabled)
+      ?'Print width · Unlock the shape to use greyed-out widths. The locked height would exceed the allowed range.'
+      :'Print width · Fit enlarges the preview only.';
     if (!ST.styleBtns) return;
     ST.styleBtns.forEach(function (b) { var on = Object.keys(b._set).every(function (k) { return !ST.optMap[k] || same(ST.o[k], b._set[k]); }); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   }
@@ -3594,6 +3783,7 @@ try{(function(FS){
   }
   /* clicking a text in the preview opens a small box to retype it */
   function onPaperClick(e) {
+    if(ST.moving)return;
     var t = e.target.closest ? e.target.closest('text') : null; if (!t || !ST.svg || !ST.svg.contains(t)) { closePop(); return; }
     var idx = Array.prototype.indexOf.call(ST.svg.querySelectorAll('text'), t), it = ST.texts[idx]; if (!it) return;
     openPop(String(it.text), t.getBoundingClientRect()); e.preventDefault();
@@ -3683,10 +3873,10 @@ try{(function(FS){
     ST.dpiBtns.forEach(function (p) { p[1].classList.toggle('on', ST.dpi === p[0]); p[1].setAttribute('aria-pressed', ST.dpi === p[0]); });
     ST.dpiFld.set(ST.dpi);
     ST.transCb.checked = !!ST.o.transparent; ST.transCb.disabled = f.alpha === false;
-    ST.transNote.textContent = f.alpha === false ? f.label + ' cannot be transparent. It will be saved with a white background.' : ST.o.transparent ? '' : 'The figure is saved with the background colour you chose under "Lines and colours".';
+    ST.transNote.textContent = f.alpha === false ? f.label + ' cannot be transparent. It will be saved with the selected background colour.' : ST.o.transparent ? '' : 'The figure is saved with the background colour you chose under "Lines and colours".';
     if (document.activeElement !== ST.nameIn) { if (!ST.name || !ST.nameEdited) ST.name = baseName(); ST.nameIn.value = ST.name; }
-    ST.btnCopy.disabled = !(exp() && exp().copyImage) || !!ST.busy; ST.btnDl.disabled = !!ST.busy;
-    ST.btnCopy.title = ST.btnCopy.disabled && !ST.busy ? 'Copying a picture is not available in this copy of the page.' : 'Copy the figure as a picture, so that you can paste it into a slide or a document.';
+    var limit=ST.scene && exp() && exp().pixels && exp().pixels(ST.scene,ST.dpi).tooBig; ST.btnCopy.disabled = !!limit || !(exp() && exp().copyImage) || !!ST.busy; ST.btnDl.disabled = !!ST.busy || !!(limit && !f.vector);
+    ST.btnCopy.title = limit ? "Lower the resolution to copy an image." : ST.btnCopy.disabled && !ST.busy ? 'Copying a picture is not available in this copy of the page.' : 'Copy the figure as a picture, so that you can paste it into a slide or a document.';
     ST.btnCsv.hidden = !ST.hasCsv;
     var jpg = f.alpha === false; ST.btnDl.textContent = 'Download ' + f.label; void jpg;
   }
@@ -3706,7 +3896,7 @@ try{(function(FS){
     if (res.notes) n = n.concat(res.notes); if (res.note) n.push(res.note); return n.map(String);
   }
   function runExport(kind) {
-    if (ST.busy) return; var f = curFormat(), o = figureOptionsForExport(f), scene = ST.scene, p;
+    if (ST.busy) return; renderNow(); var f = curFormat(), o = figureOptionsForExport(f), scene = ST.scene, p;
     var name = ST.name || baseName(), opts = { dpi: ST.dpi, name: name, quality: 0.92 };
     ST.busy = true; updateDownloadControls();
     setStatus('busy', kind === 'copy' ? 'Copying the picture...' : 'Preparing ' + f.label + (f.vector ? '' : ' at ' + ST.dpi + ' dots per inch') + '...');
@@ -3754,13 +3944,23 @@ try{(function(FS){
 
   /* ---------- starting a figure (also used when switching the "Figure of" choice) ---------- */
   function initFigure(spec, carry) {
+    clearTimeout(ST.saveT);clearTimeout(ST.renderT);
+    ST.moveTools.hidden=spec.type!=="cellmap";ST.moving=false;ST.paper.classList.remove("fs-moving");ST.moveBtn.setAttribute("aria-pressed","false");ST.moveBtn.textContent="Move elements";
+    ST.rotation.hidden=!(spec.type==='cellmap' && spec.d3);
+    ST.paper.style.cursor=ST.rotation.hidden?'':'grab';
+    ST.paper.style.touchAction=ST.rotation.hidden?'':'none';
     ST.texts = []; ST.spec = spec; ST.opts = FS.optionsFor(spec); ST.optMap = {}; ST.opts.forEach(function (x) { ST.optMap[x.key] = x; });
     ST.defs = FS.defaults(spec); ST.defs.relabel = {};
     var o = clone(ST.defs), rem = lsGet('lx_fs_opt_' + spec.type), k;
     var saved = ST.optsReady; ST.optsReady = true;
-    if (rem) { var c = cleanSet(rem, ['title', 'panel', 'relabel']); for (k in c) o[k] = c[k]; }
+    if (rem) { var c = cleanSet(rem, ['title', 'panel', 'relabel','azimuth','elevation','spotlight']); for (k in c) o[k] = c[k]; }
     else if (lsGet('lx_fs_style_auto') && lsGet('lx_fs_style') && !carry) { var st = cleanSet(lsGet('lx_fs_style'), ['relabel']); MY_KEYS.forEach(function (m) { if (m in st) o[m] = st[m]; }); }
     if (carry) { var cc = cleanSet(carry); for (k in cc) o[k] = cc[k]; }
+    if(rem && !rem.sizeVersion && !carry && isMap(spec) && o.legendPlace==='right')o.legendPlace='auto';
+    // Repair only unversioned legacy settings. A saved narrow width is intentional.
+    if(rem && !rem.sizeVersion && !carry && spec.type==='cellmap' && (o.fs===14||o.fs===20) && o.w<=ST.defs.w+.01 && o.h<=ST.defs.h+.01){
+      o.w=ST.defs.w*o.fs/7;o.h=ST.defs.h*o.fs/7;
+    }
     ST.o = o; if (!ST.o.relabel) ST.o.relabel = {};
     ST.undo = []; ST.redo = []; ST.lastBurst = null; ST.ratio = o.h / o.w; ST.labFilter = ''; ST.labSig = '';
     try { var rows = FS.csv(spec, o); ST.hasCsv = !!(rows && rows.length); } catch (e) { ST.hasCsv = false; }
@@ -3791,14 +3991,75 @@ try{(function(FS){
     ST.btnFit = B('Fit', '', 'Make the whole figure fit in the window.', function () { setZoom('fit'); });
     ST.btn100 = B('100%', '', 'Show the figure at the size it will have on paper (assuming a screen of 96 pixels per inch).', function () { setZoom(1); });
     var zm = B('−', '', 'Zoom out.', function () { stepZoom(1 / 1.25); }), zp = B('+', '', 'Zoom in.', function () { stepZoom(1.25); }); zm.setAttribute('aria-label', 'Zoom out'); zp.setAttribute('aria-label', 'Zoom in');
+    ST.btnCompare=B('Compare widths','','Keep the preview scale constant across print widths.',function(){setZoom('compare');});
+    zg.appendChild(ST.btnCompare);
     zg.appendChild(ST.btnFit); zg.appendChild(ST.btn100); zg.appendChild(zm); zg.appendChild(zp); tb.appendChild(zg);
     ST.zoomLabel = E('span', 'fs-zoomlab', '100%'); ST.zoomLabel.setAttribute('aria-live', 'off'); tb.appendChild(ST.zoomLabel);
+    ST.moveTools=E('span','');
+    ST.moveBtn=B('Move elements','fs-btn','Drag the title, legend, axes, labels or notes. The cells stay fixed.',function(){
+      closePop();ST.moving=!ST.moving;
+      ST.paper.classList.toggle('fs-moving',ST.moving);
+      ST.moveBtn.setAttribute('aria-pressed',String(ST.moving));
+      ST.moveBtn.textContent=ST.moving?'Done moving':'Move elements';
+      ST.rotation.hidden=ST.moving||!ST.spec.d3;
+      ST.paper.style.cursor=ST.moving?'default':ST.spec.d3?'grab':'';
+      ST.paper.style.touchAction=ST.moving||ST.spec.d3?'none':'';
+    });
+    ST.moveTools.appendChild(ST.moveBtn);
+    ST.moveTools.appendChild(B('Reset layout','fs-btn','Restore all element positions',function(){setOpts({layout:{}},null);}));
+    tb.appendChild(ST.moveTools);
+    ST.rotation=E('span','','Drag map to rotate  ');
+    ST.rotation.appendChild(B('Reset angle','fs-btn','Return to the angle on the page',function(){setOpts({azimuth:0,elevation:0},null);}));
+    tb.appendChild(ST.rotation);
     var vid = newId(), vl = E('label', 'fs-viewlab', 'Check the colours:'); vl.htmlFor = vid; var vs = E('select', 'fs-sel fs-viewsel'); vs.id = vid;
     vs.title = 'Look at the figure as it would look in a black-and-white print, or to a reader who is colour-blind. This is only a check; the file is not changed.';
     VIEWS.forEach(function (v) { var op = E('option', '', v[1]); op.value = v[0]; vs.appendChild(op); }); vs.addEventListener('change', function () { ST.view = vs.value; applyView(); });
     tb.appendChild(vl); tb.appendChild(vs); pv.appendChild(tb);
     ST.stage = E('div', 'fs-stage'); ST.stage.tabIndex = 0; ST.stage.setAttribute('aria-label', 'Figure preview, scrollable');
     ST.paper = E('div', 'fs-paper'); ST.stage.appendChild(ST.paper); ST.stage.addEventListener('click', onPaperClick); pv.appendChild(ST.stage);
+    var drag=null, frame=0, paper=ST.paper, move=null;
+    paper.addEventListener('pointerdown',function(e){
+      if(!ST||!ST.moving||e.button!==0||move)return;
+      var g=e.target.closest('g[id^="move-"]');if(!g)return;
+      var key=g.id.slice(5),inv=ST.svg.getScreenCTM().inverse();
+      var shift=g.transform.baseVal.numberOfItems?g.transform.baseVal.getItem(0).matrix:null;
+      move={id:e.pointerId,g:g,key:key,inv:inv,start:new DOMPoint(e.clientX,e.clientY).matrixTransform(inv),
+        old:shift?[shift.e/ST.scene.w,shift.f/ST.scene.h]:[0,0],box:g.getBBox()};
+      paper.setPointerCapture(e.pointerId);e.preventDefault();
+    });
+    paper.addEventListener('pointermove',function(e){
+      if(!move||move.id!==e.pointerId||!ST)return;
+      var pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(move.inv),b=move.box,w=ST.scene.w,h=ST.scene.h;
+      var x=clamp(move.old[0]*w+pt.x-move.start.x,-b.x,Math.max(-b.x,w-b.width-b.x));
+      var y=clamp(move.old[1]*h+pt.y-move.start.y,-b.y,Math.max(-b.y,h-b.height-b.y));
+      move.next=[x/w,y/h];move.g.setAttribute('transform','translate('+x+' '+y+')');
+    });
+    function endMove(e){
+      if(!move||move.id!==e.pointerId)return;
+      var m=move;move=null;if(!ST||ST.paper!==paper)return;
+      if(e.type==='pointercancel'){paintPreview();return;}
+      if(m.next){var layout=clone(ST.o.layout||{});layout[m.key]=m.next;setOpts({layout:layout},null);}
+    }
+    ['pointerup','pointercancel','lostpointercapture'].forEach(function(k){paper.addEventListener(k,endMove);});
+    paper.addEventListener('pointerdown',function(e){
+      if(!ST||ST.rotation.hidden||e.button!==0||e.target.closest('text'))return;
+      drag={id:e.pointerId,x:e.clientX,y:e.clientY,a:ST.o.azimuth,b:ST.o.elevation};
+      paper.setPointerCapture(e.pointerId);e.preventDefault();
+    });
+    paper.addEventListener('pointermove',function(e){
+      if(!ST||!drag||drag.id!==e.pointerId)return;
+      var dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+      if(!ST.dragging){if(Math.hypot(dx,dy)<3)return;pushUndo(null);ST.dragging=true;paper.style.cursor='grabbing';}
+      function wrap(x){return Math.round(((x+180)%360+360)%360-180);}
+      ST.o.azimuth=wrap(drag.a+dx*.5);ST.o.elevation=wrap(drag.b+dy*.5);
+      if(!frame)frame=requestAnimationFrame(function(){frame=0;if(ST&&ST.paper===paper&&ST.dragging)renderNow();});
+    });
+    function finish(e){
+      if(!drag||drag.id!==e.pointerId)return;
+      drag=null;cancelAnimationFrame(frame);frame=0;
+      if(ST&&ST.paper===paper&&ST.dragging){ST.dragging=false;paper.style.cursor='grab';afterChange(0);}
+    }
+    ['pointerup','pointercancel','lostpointercapture'].forEach(function(k){paper.addEventListener(k,finish);});
     ST.errBox = E('div', 'fs-error'); ST.errBox.setAttribute('role', 'alert'); ST.errBox.hidden = true; pv.appendChild(ST.errBox);
     ST.caption = E('div', 'fs-caption'); pv.appendChild(ST.caption);
     ST.checks = E('div', 'fs-checks'); ST.checks.hidden = true; pv.appendChild(ST.checks);
@@ -3843,7 +4104,7 @@ try{(function(FS){
     if (!x) return;
     var choices = x.choices && x.choices.length ? x.choices : null, idx = choices ? clamp(x.pick || 0, 0, choices.length - 1) : 0, spec = choices ? choices[idx].spec : x;
     if (ST) {   // already open: show the new figure in the same editor, never a second one
-      ST.choices = choices; ST.idx = idx; initFigure(spec, null); return;
+      ST.mapViews={};ST.choices = choices; ST.idx = idx; initFigure(spec, null); return;
     }
     ST = { choices: choices, idx: idx, open: {}, fields: {}, unit: lsGet('lx_fs_unit') || 'in', lock: true, zoom: 'fit', view: 'normal', dpi: 300, fmt: null, formats: formatList(), busy: false };
     if (!UNITS[ST.unit]) ST.unit = 'in';
@@ -3856,8 +4117,8 @@ try{(function(FS){
     root.addEventListener('keydown', onKeyBubble);
     window.addEventListener('keydown', onKeyCapture, true); window.addEventListener('popstate', onPop);
     try { history.pushState({ fsEditor: 1 }, '', location.href); ST.pushed = true; } catch (e) { ST.pushed = false; }
-    if (window.ResizeObserver) { ST.ro = new ResizeObserver(function () { if (ST && ST.zoom === 'fit') { clearTimeout(ST.roT); ST.roT = setTimeout(function () { if (ST && ST.zoom === 'fit') applyZoom(); }, 40); } }); ST.ro.observe(ST.stage); }
-    else { ST.onResize = function () { if (ST && ST.zoom === 'fit') applyZoom(); }; window.addEventListener('resize', ST.onResize); }
+    if (window.ResizeObserver) { ST.ro = new ResizeObserver(function () { if (ST && (ST.zoom === 'fit'||ST.zoom==='compare')) { clearTimeout(ST.roT); ST.roT = setTimeout(function () { if (ST && (ST.zoom === 'fit'||ST.zoom==='compare')) applyZoom(); }, 40); } }); ST.ro.observe(ST.stage); }
+    else { ST.onResize = function () { if (ST && (ST.zoom === 'fit'||ST.zoom==='compare')) applyZoom(); }; window.addEventListener('resize', ST.onResize); }
     initFigure(spec, null);
     ST.backBtn.focus();
   };
@@ -3865,7 +4126,7 @@ try{(function(FS){
     if (!ST) return; var s = ST; ST = null;
     clearTimeout(s.renderT); clearTimeout(s.saveT); clearTimeout(s.roT);
     // keep the last options (the save is debounced, so write now)
-    try { ST = s; var c = cleanSet(s.o, ['title', 'panel', 'relabel']); lsSet('lx_fs_opt_' + s.spec.type, c); } catch (e) { } ST = null;
+    try { ST = s; var c = cleanSet(s.o, ['title', 'panel', 'relabel','azimuth','elevation','spotlight']); c.sizeVersion=2; lsSet('lx_fs_opt_' + s.spec.type, c); } catch (e) { } ST = null;
     window.removeEventListener('keydown', onKeyCapture, true); window.removeEventListener('popstate', onPop);
     if (s.ro) s.ro.disconnect(); if (s.onResize) window.removeEventListener('resize', s.onResize);
     s.root.removeEventListener('keydown', onKeyBubble); s.root.remove();
@@ -4562,13 +4823,14 @@ function mapNote(o, vis, gene) {
 }
 
 /* the spec of dataset column i, or null when that column shows no map */
-FS.builders.cellmap = function (i) {
+FS.builders.cellmap = function (i, angle) {
   var mv = maps[i], o = DS[i], T = mv && mv.to, C = T && tctx(o, S.type);
   if (!T || !mv.cur || !C) return null;
   var n = o.n, d = o.d, sid = stepId(), qi = curQ(o), j, k;
   /* the view: 3D uses the angle the map is turning to (or has now); the flat map has no angle */
   var three = !!T.d3, yaw = 0, pitch = 0;
   if (three) { var g = mv.goal; yaw = g ? g.yaw : mv.yaw; pitch = g ? g.pitch : mv.pitch; }
+  if(three && angle){yaw=angle.yaw;pitch=angle.pitch;}
   var cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
   var proj = function (x, y, z, out) {   /* the page's own projection (MapView.prototype.draw) */
     if (!three) { out[0] = x; out[1] = y; out[2] = 0; return; }
@@ -4643,15 +4905,15 @@ FS.builders.cellmap = function (i) {
     }
   }
   /* labels on the map (cluster numbers, sub-cluster names; ring marks for a type with too few cells) */
-  var cssW = mv.canvas.clientWidth || 460, labels = [];
+  var labels = [];
   (T.labels || []).forEach(function (l) {
     proj(l.tx !== undefined ? l.tx : l.x, l.ty !== undefined ? l.ty : l.y, l.tz !== undefined ? l.tz : (l.z || 0), pt);
     labels.push({ text: l.text, x: pt[0], y: pt[1], ring: String(l.key).charAt(0) === 'h', fs: l.fs });
   });
   return {
-    type: 'cellmap', title: mapTitle(o, i, gene), ds: o.name, short: shortDs(o.name), n: m,
+    type: 'cellmap', datasetIndex:i, title: mapTitle(o, i, gene), ds: o.name, short: shortDs(o.name), n: m,
     x: X, y: Y, z: Z, kind: kind, alpha: alpha, grp: grp, val: val, ord: ord, d3: three, yaw: yaw, pitch: pitch,
-    dotFrac: T.size / cssW, groups: groups, legend: legend, labels: labels, gene: gene,
+    dotFrac: 3 * T.size / 670, groups: groups, legend: legend, labels: labels, gene: gene,
     note: mapNote(o, m, gene), step: sid, sample: n, total: d.n_all
   };
 };
@@ -4721,7 +4983,7 @@ function keyColour(spec, o, P, e) {
 
 /* the cells to draw, in the order to draw them (indexes into the spec) */
 function drawOrder(spec, o) {
-  var c = cacheFor(spec), key = (o.order || 'page') + '|' + (o.bgShow === false ? 0 : 1);
+  var c = cacheFor(spec), key = (o.spotlight||'')+'|'+(o.order || 'page') + '|' + (o.bgShow === false ? 0 : 1);
   if (c.ordKey === key) return c.ord;
   var base = spec.ord, out = [], k;
   for (k = 0; k < base.length; k++) { var q = base[k]; if (o.bgShow === false && spec.kind[q] === 2) continue; out.push(q); }
@@ -4734,6 +4996,10 @@ function drawOrder(spec, o) {
     var under = out.filter(function (q) { return spec.kind[q] !== 3; }), top = out.filter(function (q) { return spec.kind[q] === 3; }), r = rng(7), a;
     for (k = top.length - 1; k > 0; k--) { a = Math.floor(r() * (k + 1)); var tt = top[k]; top[k] = top[a]; top[a] = tt; }
     out = under.concat(top);
+  }
+  if(o.spotlight){
+    var hit=function(q){return spec.grp[q]>=0 && spec.groups[spec.grp[q]].name===o.spotlight;};
+    out=out.filter(function(q){return !hit(q);}).concat(out.filter(hit));
   }
   c.ordKey = key; c.ord = Uint32Array.from(out);
   return c.ord;
@@ -4754,6 +5020,7 @@ function eachCell(spec, o, P, side, put) {
       var zz = spec.z[q]; dia = dia0 / (1 - PERSP_ * zz);
       if (zz < 0) { var sh = 1 + 0.75 * zz; if (sh < 0.5) sh = 0.5; r = 255 + (r - 255) * sh; g = 255 + (g - 255) * sh; b = 255 + (b - 255) * sh; }
     }
+    if(o.spotlight && (spec.grp[q]<0 || spec.groups[spec.grp[q]].name!==o.spotlight)){r=182;g=191;b=202;}
     put(spec.x[q], spec.y[q], Math.max(dia, 0.25), 'rgb(' + Math.round(r) + ',' + Math.round(g) + ',' + Math.round(b) + ')', spec.alpha[q] / 255 * op);
   }
 }
@@ -4761,7 +5028,7 @@ function eachCell(spec, o, P, side, put) {
 /* the cells as one picture (a canvas), made once per set of options that change it */
 function rasterOf(spec, o, P, sidePt) {
   var dpi = Math.max(72, Math.min(1200, o.dpi || 600)), px = Math.max(16, Math.min(6000, Math.round(sidePt / 72 * dpi)));
-  var key = [px, o.ptSize, o.opacity, o.order, o.bgShow, o.bgColour, o.bgGene, o.palette, o.cmap, o.cmapReverse, o.scaleMode, o.vmin, o.vmax].join('|');
+  var key = [o.spotlight,px, o.ptSize, o.opacity, o.order, o.bgShow, o.bgColour, o.bgGene, o.palette, o.cmap, o.cmapReverse, o.scaleMode, o.vmin, o.vmax].join('|');
   var c = cacheFor(spec);
   if (c.rkey === key && c.canvas) return c.canvas;
   var cv = document.createElement('canvas'); cv.width = px; cv.height = px;
@@ -4777,25 +5044,54 @@ function rasterOf(spec, o, P, sidePt) {
 }
 
 /* the key (legend) entries and their text; returns the pieces so the layout can measure first and draw second */
-function keySections(spec, o, P, maxLabel) {
+function keySections(spec, o, P) {
   var secs = [], cur = { title: null, entries: [] };
   spec.legend.forEach(function (e) {
     if (e.head) { if (cur.entries.length || cur.title) secs.push(cur); cur = { title: e.head, entries: [] }; return; }
     var lab = e.name + (o.showCounts && e.count ? ' (' + fmt(e.count) + ')' : '');
-    cur.entries.push({ label: h.fit(lab, maxLabel, o.fsLegend, o), colour: keyColour(spec, o, P, e), shape: 'circle' });
+    cur.entries.push({ label: lab, colour: keyColour(spec, o, P, e), shape: 'circle' });
   });
   if (cur.entries.length || cur.title) secs.push(cur);
   return secs;
 }
-function drawKey(items, o, secs, x, y, maxW) {
-  var used = { w: 0, h: 0 }, yy = y;
-  secs.forEach(function (s) {
-    var r = h.legendCat(items, o, { x: x, y: yy, entries: s.entries, title: s.title, maxW: maxW });
-    items.forEach(function (it) { if (it.t === 'text' && !it.role && it.fill === o.ink) it.role = 'legend'; });
-    used.w = Math.max(used.w, r.w); yy += r.h + o.fsLegend * 0.5;
+// Lay out a rectangular grid in points. Measure and paint the same entries
+// so unequal label lengths cannot change the number of columns mid-row.
+function mapKey(sections, o, width, height, below) {
+  var fs=o.fsLegend, requested=Number(o.legendColumns)||0;
+  var count=Math.max(1,...sections.map(s=>s.entries.length));
+  var pitch=1.35, step=1.3;
+  var label=Math.max(0,...sections.flatMap(s=>s.entries.map(e=>h.tw(e.label,1,o))));
+  var heading=Math.max(0,...sections.map(s=>s.title?h.tw(s.title,1,o,'bold'):0));
+  var cell=label+pitch+step;
+  function measure(n) {
+    var rows=sections.reduce((k,s)=>k+Math.ceil(s.entries.length/n)+(s.title?1:0),0);
+    var w=Math.max(heading,n*cell-step)+0.35;
+    var ht=rows*pitch+0.55*(sections.length-1);
+    var size=Math.max(.5,Math.min(fs,width/w,height/ht));
+    return {cols:n,w:w*size,h:ht*size,fs:size,dx:cell*size};
+  }
+  if(requested)return measure(Math.min(requested,count));
+  var best=measure(1);
+  for(var n=2;n<=Math.min(8,count);n++){
+    var trial=measure(n);
+    if(trial.fs>best.fs || (below && trial.fs===best.fs && trial.h<best.h))best=trial;
+  }
+  return best;
+}
+function drawKey(items,o,sections,x,y,grid){
+  var fs=grid.fs;
+  sections.forEach(function(section){
+    function text(px,py,s,bold){
+      items.push(h.text(px,py+fs*.53,s,fs,{baseline:'middle',fill:o.ink,weight:bold?'bold':'normal',role:'legend'}));
+    }
+    if(section.title){text(x,y,section.title,true);y+=1.35*fs;}
+    section.entries.forEach(function(e,k){
+      var xx=x+(k%grid.cols)*grid.dx,yy=y+Math.floor(k/grid.cols)*fs*1.35;
+      items.push(h.circle(xx+.45*fs,yy+.53*fs,.378*fs,e.colour));
+      text(xx+1.35*fs,yy,e.label,false);
+    });
+    y+=fs*(Math.ceil(section.entries.length/grid.cols)*1.35+.55);
   });
-  used.h = yy - y - (secs.length ? o.fsLegend * 0.5 : 0);
-  return used;
 }
 
 /* the title line: the gene in italics when the title starts with it */
@@ -4839,7 +5135,9 @@ function drawAxes(items, o, spec, mx, my, S) {
     items.push(h.path([['M', ex, ey], ['L', ex - ux * hs - uy * hs * 0.5, ey - uy * hs + ux * hs * 0.5], ['L', ex - ux * hs + uy * hs * 0.5, ey - uy * hs - ux * hs * 0.5], ['Z']], { fill: o.ink, stroke: 'none' }));
     items.push(h.text(ex + ux * fs * 0.3, ey + uy * fs * 0.3, a[0].replace('UMAP ', ''), fs, { anchor: ux < -0.3 ? 'end' : (ux > 0.3 ? 'start' : 'middle'), baseline: uy < -0.3 ? 'alphabetic' : (uy > 0.3 ? 'hanging' : 'middle'), fill: o.ink, role: 'axis' }));
   });
-  items.push(h.text(mx + 2, my + S - fs * 1.15, 'UMAP axes (3D, as turned)', o.fsLegend, { anchor: 'start', baseline: 'hanging', fill: o.ink, role: 'axis' }));
+  var axisCaption='UMAP axes (3D, as turned)';
+  if(h.tw(axisCaption,o.fsLegend,o)>S-4)axisCaption='UMAP (3D)';
+  items.push(h.text(mx + 2, my + S - fs * 1.15, axisCaption, o.fsLegend, { anchor: 'start', baseline: 'hanging', fill: o.ink, role: 'axis' }));
 }
 
 /* the labels on the map, pushed apart like the page does, with a white outline or box behind for legibility */
@@ -4858,6 +5156,7 @@ function drawLabels(items, o, spec, mx, my, S) {
     }
   }
   LB.forEach(function (b) {
+    var startLabel=items.length;
     var base = { size: fs, weight: 'bold', anchor: 'middle', baseline: 'middle' }, x, y;
     if (o.labelBack === 'box') items.push(h.rect(b.x - b.w / 2, b.y - b.h / 2, b.w, b.h, '#ffffff', { opacity: 0.75, rx: fs * 0.25 }));
     else if (o.labelBack !== 'none') {
@@ -4865,9 +5164,20 @@ function drawLabels(items, o, spec, mx, my, S) {
       [[-e, -e], [e, -e], [-e, e], [e, e], [-e, 0], [e, 0], [0, -e], [0, e]].forEach(function (d) { items.push(h.text(b.x + d[0], b.y + d[1], b.t, fs, { weight: 'bold', anchor: 'middle', baseline: 'middle', fill: '#ffffff', role: 'halo' })); });
     }
     items.push(h.text(b.x, b.y, b.t, fs, { weight: 'bold', anchor: 'middle', baseline: 'middle', fill: o.ink, role: 'celltype' }));
+    for(var j=startLabel;j<items.length;j++)items[j].layoutKey='label-'+encodeURIComponent(b.t);
   });
 }
 
+// Reuse the page projection, including depth ordering, labels and axis directions.
+function turned(spec,o){
+  if(!spec.d3 || !(o.azimuth || o.elevation)) return spec;
+  var key=[o.azimuth,o.elevation].join('/'), c=cacheFor(spec);
+  if(c.viewKey!==key){
+    c.view=FS.builders.cellmap(spec.datasetIndex,{yaw:spec.yaw+(o.azimuth||0)*Math.PI/180,pitch:spec.pitch+(o.elevation||0)*Math.PI/180});
+    c.viewKey=key;
+  }
+  return c.view;
+}
 FS.register('cellmap', {
   name: 'Cell map (UMAP)',
   size: function (spec) { return spec.legend && spec.legend.length ? { w: 3.7, h: 3.0 } : (spec.gene ? { w: 3.4, h: 3.0 } : { w: 3.0, h: 3.1 }); },
@@ -4876,7 +5186,7 @@ FS.register('cellmap', {
       { key: 'drawAs', label: 'Draw the cells as', type: 'select', def: spec.n > 3000 ? 'image' : 'shapes', group: 'Data',
         choices: [['image', 'an image inside the figure (small file)'], ['shapes', 'one shape per cell (fully editable, large file)']] },
       { key: 'dpi', label: 'Image detail (dots per inch)', type: 'number', def: 600, min: 150, max: 1200, step: 50, group: 'Data', show: function (o) { return o.drawAs !== 'shapes'; } },
-      { key: 'ptSize', label: 'Point size (1 = as on the page)', type: 'number', def: 1, min: 0.2, max: 8, step: 0.1, group: 'Data' },
+      { key: 'ptSize', label: 'Point size (1 = default)', type: 'number', def: 1, min: 0.2, max: 8, step: 0.1, group: 'Data' },
       { key: 'opacity', label: 'Point opacity', type: 'number', def: 1, min: 0.05, max: 1, step: 0.05, group: 'Data' },
       { key: 'order', label: 'Order of drawing', type: 'select', def: 'page', group: 'Data',
         choices: gene ? [['page', 'As on the page'], ['high', 'Highest level on top'], ['random', 'Random']] : [['page', 'As on the page'], ['random', 'Random']] },
@@ -4898,31 +5208,70 @@ FS.register('cellmap', {
       { key: 'labels', label: 'Labels on the map', type: 'bool', def: true, group: 'Labels', show: function () { return spec.labels && spec.labels.length > 0; } },
       { key: 'labelSize', label: 'Label size', type: 'number', unit: 'pt', def: 6, min: 3, max: 20, step: 0.5, group: 'Labels', show: function (o) { return o.labels !== false; } },
       { key: 'labelBack', label: 'Behind the label text', type: 'select', def: 'outline', group: 'Labels', choices: [['outline', 'A white outline'], ['box', 'A white box'], ['none', 'Nothing']], show: function (o) { return o.labels !== false; } },
-      { key: 'legendPlace', label: 'Place of the key', type: 'select', def: gene ? 'below' : 'right', group: 'Legend', choices: [['right', 'To the right of the map'], ['below', 'Below the map']] },
+      { key: 'legendColumns', label: 'Legend columns', type:'select', def:'auto', group:'Size',
+        choices:[['auto','Auto'],['1','1'],['2','2'],['3','3']], show:function(o){return !gene && o.showLegend!==false && !o.spotlight && spec.legend.length>1;} },
+      { key: 'legendPlace', label: 'Place of the key', type: 'select', def: gene ? 'below' : 'auto', group: 'Legend', choices: [['auto','Automatic'],['right', 'To the right of the map'], ['below', 'Below the map']] },
       { key: 'showCounts', label: 'Number of cells in the key', type: 'bool', def: true, group: 'Legend', show: function () { return !gene; } },
       { key: 'axes', label: 'Axes', type: 'select', def: 'arrows', group: 'Layout', choices: [['none', 'None'], ['arrows', 'Small arrows in the corner (UMAP 1, UMAP 2)'], ['frame', 'A frame']] },
       { key: 'margin', label: 'Margin', type: 'number', unit: 'pt', def: 2, min: 0, max: 30, step: 1, group: 'Layout' },
       { key: 'showNote', label: 'Note on the cells drawn', type: 'bool', def: true, group: 'Layout' }
     );
+    if(spec.d3)L.unshift(
+      {key:'azimuth',label:'Turn horizontally (°)',type:'number',def:0,min:-180,max:180,step:5,group:'Data'},
+      {key:'elevation',label:'Turn vertically (°)',type:'number',def:0,min:-180,max:180,step:5,group:'Data'});
+    if(!gene && spec.groups.length>1)L.unshift({key:'spotlight',label:'Highlight population',type:'select',def:'',group:'Data',
+      choices:[['','All populations']].concat(spec.groups.map(function(g){return [g.name,g.name];}))});
     return L;
   },
   render: function (spec, o, hh) {
+    spec=turned(spec,o);
+    // A poster style can be followed by a narrow journal width. Preserve
+    // requested print dimensions and fit typography without mutating settings.
+    var factor=Math.min(1,7/o.fs*Math.min(o.w/3.45,o.h/2.78));
+    if(factor<1){
+      o=Object.assign({},o);
+      ['fs','fsTitle','fsLabel','fsLegend','fsPanel','labelSize','lw'].forEach(function(k){o[k]*=factor;});
+    }
     var W = o.w * 72, Hh = o.h * 72, items = [], m = o.margin === undefined ? 2 : o.margin, gene = !!(spec.gene && !spec.gene.missing);
+    if(o.spotlight && !spec.groups.some(g=>g.name===o.spotlight))o=Object.assign({},o,{spotlight:''});
+    if(o.spotlight)spec=Object.assign({},spec,{note:"Highlighted: "+o.spotlight+". Other populations shown in grey. "+spec.note,legend:spec.legend.filter(function(l){return l.name===o.spotlight;})});
     var top = drawHeader(items, o, W, spec), P = prep(spec, o);
+    // Leave room for font ascenders at the upper edge in SVG and PDF.
+    if(top){
+      var inset=.25*Math.max(o.fsTitle,o.panel?o.fsPanel:0);
+      items.forEach(function(item){item.y+=inset;});
+      top+=inset;
+    }
+    var parts=[], cursor=0;
+    function capture(key){
+      for(;cursor<items.length;cursor++){
+        var item=items[cursor],id=item.layoutKey||key;
+        if(!id){parts.push(item);continue;}
+        var last=parts[parts.length-1],delta=(o.layout||{})[id]||[0,0];
+        if(!last||last.id!=='move-'+id){
+          last={t:'group',id:'move-'+id,x:delta[0]*W,y:delta[1]*Hh,items:[]};
+          parts.push(last);
+        }
+        last.items.push(item);
+      }
+    }
+    capture('title');
     /* the note under the figure */
     var noteLines = (o.showNote !== false && spec.note) ? hh.wrap(spec.note, W - 2 * m, o.fsLegend * 0.9, o) : [], noteH = noteLines.length ? noteLines.length * o.fsLegend * 1.15 + 3 : 0;
     /* the key */
-    var secs = [], keyW = 0, keyH = 0, keyMax, bar = null, gap = o.fs * 0.9, below = o.legendPlace === 'below';
+    var secs = [], keyW = 0, keyH = 0, grid, bar = null, gap = o.fs * 0.9, below = o.legendPlace === 'below';
     if (o.showLegend !== false) {
       if (gene) { bar = { w: below ? Math.min(90, W * 0.4) : Math.min(62, W * 0.22), h: Math.max(4, o.fsLegend * 0.9) }; keyW = bar.w; keyH = o.fsLegend * 3.9; }
       else if (spec.legend.length) {
-        secs = keySections(spec, o, P, W * (below ? 0.45 : 0.36));
-        keyMax = below ? W - 2 * m : undefined;
-        var dry = [], mm = drawKey(dry, o, secs, 0, 0, keyMax); keyW = mm.w; keyH = mm.h;
-        if (!below && keyH > Hh - top - noteH - m) {             /* a long key: set it in several columns */
-          var cols = Math.ceil(keyH / (Hh - top - noteH - m)), colW = keyW + o.fsLegend * 1.2;
-          keyMax = colW * cols; dry = []; mm = drawKey(dry, o, secs, 0, 0, keyMax); keyW = mm.w; keyH = mm.h;
-        }
+        secs=keySections(spec,o,P);
+        var roomW=W-2*m,roomH=Hh-top-noteH-m;
+        var rightGrid=mapKey(secs,o,roomW*.55-gap,roomH,false);
+        var lowerGrid=mapKey(secs,o,roomW,roomH*.52-gap,true);
+        // If the requested placement would make text unreadable, use the
+        // other edge. Leave enough area for the axes and the point cloud.
+        if(o.legendPlace==='auto' && rightGrid.fs<o.fsLegend*.95 && lowerGrid.fs>rightGrid.fs*1.05)below=true;
+        grid=below?lowerGrid:rightGrid;
+        keyW=grid.w;keyH=grid.h;
       }
     }
     var availW = W - 2 * m, availH = Hh - top - noteH - m, S, mx = m, my = top + m * 0 ;
@@ -4943,21 +5292,26 @@ FS.register('cellmap', {
     }
     if (o.axes === 'frame') items.push(h.rect(mx, my, S, S, 'none', { stroke: o.ink, sw: o.lw }));
     if (o.labels !== false && spec.labels.length) drawLabels(items, o, spec, mx, my, S);
-    if (o.axes === 'arrows') drawAxes(items, o, spec, mx, my, S);
+    capture(null);
+    if (o.axes === 'arrows') drawAxes(items, o, spec, below?m:mx, my, S);
+    capture('axes');
     /* the key and the gene scale */
     var kx = below ? mx : mx + S + gap, ky = below ? my + S + gap : my + (gene ? 0 : 0);
     if (o.showLegend !== false) {
       if (gene) {
         h.colourbar(items, o, { x: kx, y: ky, w: bar.w, h: bar.h, cmap: h.cmap(o.cmap || 'Grey to red', !!o.cmapReverse), min: P.vmin, max: P.vmax, label: spec.gene.name, ticks: [P.vmin, P.vmax] });
         items.forEach(function (it) { if (it.t === 'text' && it.text === spec.gene.name && !it.role) { it.role = 'gene'; if (o.italicGenes) it.style = 'italic'; } });
-      } else if (secs.length) drawKey(items, o, secs, kx, ky, keyMax);
+      } else if (secs.length) drawKey(items,o,secs,below?Math.max(m,(W-keyW)/2):kx,ky,grid);
     }
+    capture('legend');
     /* the note */
     var ny = Hh - noteH + 1;
     noteLines.forEach(function (ln, k) { items.push(h.text(m, ny + k * o.fsLegend * 1.15, ln, o.fsLegend * 0.9, { baseline: 'hanging', fill: o.ink, role: 'note', opacity: 0.8 })); });
-    return { w: W, h: Hh, items: items };
+    capture('notes');
+    return { w: W, h: Hh, items: parts, textScale:factor, legendGrid:grid && {columns:grid.cols,below:below,pt:grid.fs} };
   },
   csv: function (spec, o) {
+    spec=turned(spec,o);
     var rows = [['Dataset', 'Position left to right (0 to 1)', 'Position bottom to top (0 to 1)', spec.gene && !spec.gene.missing ? 'Gene level (log(1 + reads per 10,000))' : 'Group', 'Shown as']], ord = drawOrder(spec, o), k;
     var gm = spec.gene && !spec.gene.missing;
     for (k = 0; k < ord.length; k++) {
